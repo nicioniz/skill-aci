@@ -83,3 +83,6 @@ Guida di riferimento: [Skills in ChatGPT](https://help.openai.com/en/articles/20
 
 ### Compatibilità
 La skill segue il formato aperto delle skill (una cartella con `SKILL.md` e file di supporto), quindi la stessa cartella funziona sulle piattaforme che lo supportano. Quello che cambia è dove si carica e come si richiama. Le funzioni e i piani cambiano spesso: se un passaggio non corrisponde, controlla la guida ufficiale della piattaforma.
+
+[^1]
+[^1]: [Qua](https://it.wikipedia.org/wiki/Salvatore_Schillaci)

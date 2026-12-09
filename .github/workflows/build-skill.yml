@@ -1,22 +1,29 @@
 name: Build skill-aci Package
 
+env:
+  SKILL_NAME: 'skill-aci'
+  SKILL_VERSION: ${{ github.ref_name }}
+
 on:
   push:
     tags:
       - "[0-9]+.[0-9]+.[0-9]+"
       - "[0-9]+.[0-9]+.[0-9]+-[0-9A-Za-z.-]+"
 
-permissions:
-  contents: write
-
 jobs:
   package-skill:
     runs-on: ubuntu-latest
+
+    # needed to create new release
+    permissions:
+      contents: write
+
     steps:
+      # checkout the current repo on master branch
       - name: Checkout repository with history
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: master
 
       - name: Verify tag belongs to master branch
         id: check_master
@@ -36,17 +43,14 @@ jobs:
       - name: Inject version into SKILL.md
         if: steps.check_master.outputs.on_master == 'true'
         run: |
-          VERSION="${GITHUB_REF_NAME}"
           SKILL_FILE="skill-aci/SKILL.md"
-
-          sed -i "s/0.0.0-dev/${VERSION}/" "$SKILL_FILE"
+          sed -i "s/0.0.0-dev/${SKILL_VERSION}/" "$SKILL_FILE"
 
       - name: Build .skill and .zip archives
         if: steps.check_master.outputs.on_master == 'true'
         run: |
           SKILL_NAME="skill-aci"
-          VERSION="${GITHUB_REF_NAME}"
-          BASE_NAME="${SKILL_NAME}-v${VERSION}"
+          BASE_NAME="${SKILL_NAME}-v${SKILL_VERSION}"
 
           zip -r "${BASE_NAME}.skill" "${SKILL_NAME}/" \
             -x "*.git*" "*/__pycache__/*" "*.pyc"
@@ -60,7 +64,9 @@ jobs:
         if: steps.check_master.outputs.on_master == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
+          name: v${{ env.SKILL_VERSION }}
+          draft: false
+          prerelease: false
           files: |
             ${{ env.base_name }}.skill
             ${{ env.base_name }}.zip
