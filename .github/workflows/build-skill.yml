@@ -6,9 +6,7 @@ env:
 
 on:
   push:
-    tags:
-      - "[0-9]+.[0-9]+.[0-9]+"
-      - "[0-9]+.[0-9]+.[0-9]+-[0-9A-Za-z.-]+"
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
 
 jobs:
   package-skill:
@@ -25,29 +23,15 @@ jobs:
         with:
           ref: master
 
-      - name: Verify tag belongs to master branch
-        id: check_master
-        run: |
-          git fetch origin master --depth=1
-          if git merge-base --is-ancestor HEAD origin/master; then
-            echo "on_master=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "on_master=false" >> "$GITHUB_OUTPUT"
-            echo "Il tag ${GITHUB_REF_NAME} non appartiene al ramo master: build saltata."
-          fi
-
       - name: Install zip utility
-        if: steps.check_master.outputs.on_master == 'true'
         run: sudo apt-get update && sudo apt-get install -y zip
 
       - name: Inject version into SKILL.md
-        if: steps.check_master.outputs.on_master == 'true'
         run: |
           SKILL_FILE="skill-aci/SKILL.md"
           sed -i "s/0.0.0-dev/${SKILL_VERSION}/" "$SKILL_FILE"
 
       - name: Build .skill and .zip archives
-        if: steps.check_master.outputs.on_master == 'true'
         run: |
           SKILL_NAME="skill-aci"
           BASE_NAME="${SKILL_NAME}-v${SKILL_VERSION}"
@@ -61,7 +45,6 @@ jobs:
           echo "base_name=${BASE_NAME}" >> "$GITHUB_ENV"
 
       - name: Create or update GitHub Release with both files
-        if: steps.check_master.outputs.on_master == 'true'
         uses: softprops/action-gh-release@v2
         with:
           name: v${{ env.SKILL_VERSION }}
